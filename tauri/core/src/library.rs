@@ -535,6 +535,33 @@ mod tests {
     }
 
     #[test]
+    fn music_folder_after_tracks_maps_to_artist_album_file() {
+        // If `Music Folder` comes after `Tracks`, the tracks are parsed with
+        // an empty music folder. They must still land in Artist/Album/File,
+        // not under the whole file:// URL.
+        let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>Major Version</key><integer>1</integer>
+    <key>Tracks</key>
+    <dict>
+        <key>10</key>
+        <dict>
+            <key>Track ID</key><integer>10</integer>
+            <key>Name</key><string>Song A</string>
+            <key>Size</key><integer>1000</integer>
+            <key>Location</key><string>file://localhost/C:/Users/Drew/Music/iTunes/iTunes%20Media/Music/Artist/Album/A.mp3</string>
+        </dict>
+    </dict>
+    <key>Music Folder</key><string>file://localhost/C:/Users/Drew/Music/iTunes/iTunes%20Media/</string>
+</dict>
+</plist>"#;
+        let s = Settings::default();
+        let lib = Library::parse_xml(xml, "/sdcard/Music/", &s).expect("parse");
+        assert_eq!(lib.tracks["10"].device_path, "/sdcard/Music/Artist/Album/A.mp3");
+    }
+
+    #[test]
     fn parses_playlists_filtering_missing_tracks_and_smart_playlists() {
         let s = Settings::default();
         let lib = Library::parse_xml(MINIMAL_XML, "/sdcard/Music/", &s).expect("parse");

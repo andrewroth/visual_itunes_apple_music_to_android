@@ -90,24 +90,44 @@ impl Track {
     }
 }
 
+/// Deepest phone-side path (folders + file) kept as-is; anything deeper is
+/// cut to its last three components. See `device_path_for_location`.
+const MAX_KEPT_COMPONENTS: usize = 4;
+
 /// Pure function: given the raw iTunes Location URL, the iTunes Music Folder
 /// URL, and the device's music root path, produce the device-side absolute
 /// path for this track.
 ///
 /// Behaviour reproduced from `app/models/track.rb`:
-/// 1. If the music_folder appears as a substring of the location, take the
-///    portion of the location after it.
-/// 2. Otherwise, fall back to the last three path components of the location.
+/// 1. If the music_folder is non-empty and appears as a substring of the
+///    location, take the portion of the location after it.
+/// 2. Otherwise, fall back to the last three path components of the location
+///    (normally Artist/Album/File). The music_folder is empty when the XML
+///    lists `Music Folder` after `Tracks`: an empty string used to "match" at
+///    position 0, so the whole `file://localhost/C:/Users/...` URL was copied
+///    to the phone as nested folders.
 /// 3. Unescape XML/percent-encoded entities.
 /// 4. Strip a leading `Music/` or `/Music/` (legacy iSyncr layout).
 /// 5. Strip a leading `mp3/` or `/mp3/` (another legacy layout).
-/// 6. Prepend the device music root.
+/// 6. If what is left is more than `MAX_KEPT_COMPONENTS` deep, keep only the
+///    last three components (Artist/Album/File). This happens when the
+///    library's media folder is a parent of where the files really live (for
+///    example the media folder is `D:/` and the files are 9 folders down):
+///    the phone should get Artist/Album, not the whole PC folder tree.
+///    Normal layouts (Artist/Album/File, Compilations/Album/File,
+///    Artist/Album/Disc 1/File) are at most four deep and are unchanged.
+/// 7. Prepend the device music root.
 pub fn device_path_for_location(
     location: &str,
     music_folder: &str,
     device_music_root: &str,
 ) -> String {
-    let relative_raw = if let Some(idx) = location.find(music_folder) {
+    let found = if music_folder.is_empty() {
+        None
+    } else {
+        location.find(music_folder)
+    };
+    let relative_raw = if let Some(idx) = found {
         location[idx + music_folder.len()..].to_string()
     } else {
         // last 3 path components, joined with '/'. Empty result if the
@@ -124,6 +144,11 @@ pub fn device_path_for_location(
     // an optional leading slash.
     device_relative = strip_leading_dir(&device_relative, "Music");
     device_relative = strip_leading_dir(&device_relative, "mp3");
+
+    let parts: Vec<&str> = device_relative.split('/').filter(|p| !p.is_empty()).collect();
+    if parts.len() > MAX_KEPT_COMPONENTS {
+        device_relative = parts[parts.len() - 3..].join("/");
+    }
 
     join_path(device_music_root, &device_relative)
 }
@@ -198,6 +223,49 @@ mod tests {
             "file://localhost/Users/andrew/Music/iTunes/iTunes%20Media/Music/A/B/C.mp3";
         let path = device_path_for_location(location, MUSIC_FOLDER, "/sdcard/Music");
         assert_eq!(path, "/sdcard/Music/A/B/C.mp3");
+    }
+
+    #[test]
+    fn device_path_without_music_folder_uses_artist_album_file() {
+        // An empty music folder (the XML listed `Music Folder` after
+        // `Tracks`) must not copy the whole PC path to the phone.
+        let location =
+            "file://localhost/C:/Users/Drew/Music/iTunes/iTunes%20Media/Music/Artist/Album/01%20Song.mp3";
+        let path = device_path_for_location(location, "", DEVICE_ROOT);
+        assert_eq!(path, "/sdcard/Music/Artist/Album/01 Song.mp3");
+    }
+
+    #[test]
+    fn device_path_deep_below_media_folder_keeps_artist_album_file() {
+        // Media folder is a drive root, files live far below it.
+        let location =
+            "file://localhost/D:/Users/Drew/Documents/My%20Music/Old%20PC/Backup/2015/Artist/Album/01%20Song.mp3";
+        let path = device_path_for_location(location, "file://localhost/D:/", DEVICE_ROOT);
+        assert_eq!(path, "/sdcard/Music/Artist/Album/01 Song.mp3");
+    }
+
+    #[test]
+    fn device_path_four_deep_layout_is_unchanged() {
+        let location =
+            "file://localhost/Users/andrew/Music/iTunes/iTunes%20Media/Music/Artist/Album/Disc%201/Song.mp3";
+        let path = device_path_for_location(location, MUSIC_FOLDER, DEVICE_ROOT);
+        assert_eq!(path, "/sdcard/Music/Artist/Album/Disc 1/Song.mp3");
+    }
+
+    #[test]
+    fn device_path_two_deep_layout_is_unchanged() {
+        let location = "file://localhost/Users/andrew/Music/iTunes/iTunes%20Media/Test/AIYG.m4a";
+        let path = device_path_for_location(location, MUSIC_FOLDER, DEVICE_ROOT);
+        assert_eq!(path, "/sdcard/Music/Test/AIYG.m4a");
+    }
+
+    #[test]
+    fn device_path_windows_music_folder_strips_prefix() {
+        let location =
+            "file://localhost/C:/Users/Drew/Music/iTunes/iTunes%20Media/Music/Artist/Album/01%20Song.mp3";
+        let folder = "file://localhost/C:/Users/Drew/Music/iTunes/iTunes%20Media/";
+        let path = device_path_for_location(location, folder, DEVICE_ROOT);
+        assert_eq!(path, "/sdcard/Music/Artist/Album/01 Song.mp3");
     }
 
     #[test]
