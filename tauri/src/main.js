@@ -6,7 +6,7 @@
 
 // Build-version tag. Bump when debugging so you can tell at a glance which
 // version is actually running (caches, stale loads, etc.).
-const MUSICSYNC_BUILD = "0.2.3-pre-2026-10-19";
+const MUSICSYNC_BUILD = "0.2.4-pre-2026-12-17";
 console.log("MusicSync frontend loaded:", MUSICSYNC_BUILD);
 
 import { invoke } from "https://cdn.jsdelivr.net/npm/@tauri-apps/api@2/core/+esm";
