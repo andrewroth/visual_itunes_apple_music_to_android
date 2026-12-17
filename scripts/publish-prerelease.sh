@@ -98,7 +98,8 @@ WIN_NSIS=$(find_one "windows nsis setup" "$TMP/musicsync-windows" -name '*-setup
 WIN_MSI=$(find_one "windows msi"        "$TMP/musicsync-windows" -name '*.msi' -type f)
 MAC_ARM=$(find_one "macOS arm64 dmg"    "$TMP/musicsync-macos-arm64" -name '*_aarch64.dmg' -type f)
 MAC_X64=$(find_one "macOS x86_64 dmg"   "$TMP/musicsync-macos-x86_64" -name '*_x64.dmg' -type f)
-LIN_APPIMAGE=$(find_one "linux AppImage" "$TMP/musicsync-linux" -name '*.AppImage' -type f)
+# Skip the bundler's own helper AppImages (linuxdeploy) in appimage/tools/.
+LIN_APPIMAGE=$(find_one "linux AppImage" "$TMP/musicsync-linux" -name '*.AppImage' -type f -not -path '*/tools/*')
 LIN_DEB=$(find_one "linux deb"          "$TMP/musicsync-linux" -name '*.deb' -type f)
 LIN_RPM=$(find_one "linux rpm"          "$TMP/musicsync-linux" -name '*.rpm' -type f)
 
