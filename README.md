@@ -60,7 +60,7 @@ iTunes and Apple Music can keep a copy of your library as XML that updates whene
 2. Tick **Share iTunes Library XML with other applications**.
 3. In the desktop app, browse to `iTunes Library.xml` in your iTunes folder, usually `Music\iTunes` in your user folder.
 
-### Where songs go on the phone
+### Phone songs location
 
 Songs are copied into the music folder you chose in the Android app, sorted as **Artist › Album › song**, the same way iTunes/Apple Music sorts them on your computer. Playlists go in the same folder.
 
