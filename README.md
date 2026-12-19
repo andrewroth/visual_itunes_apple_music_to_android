@@ -66,8 +66,6 @@ Songs are copied into the music folder you chose in the Android app, sorted as *
 
 If your music files sit deep inside other folders on your computer, only the last part is used: a song at `D:\Backups\Old PC\My Music\Artist\Album\song.mp3` goes to `Artist/Album/song.mp3` on the phone.
 
-Upgrading from 0.2.3 or earlier? Older versions could copy your computer's whole folder structure to the phone. After you update, the next sync copies those songs into Artist › Album, and the old copies show up under **Tracks not in your Music Library**, where you can delete them (see below).
-
 ### Removing music from the phone
 
 Nothing is ever deleted from the phone unless you tick a Delete box, and Sync always shows what will be deleted and asks you to confirm first. The boxes appear in the playlist table once the phone has been scanned, and only when there's something to delete:
