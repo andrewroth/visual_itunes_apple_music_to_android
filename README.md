@@ -62,7 +62,7 @@ iTunes and Apple Music can keep a copy of your library as XML that updates whene
 
 ### Phone songs location
 
-Songs are copied into the music folder you chose in the Android app, sorted as **Artist › Album › song**, the same way iTunes/Apple Music sorts them on your computer. Playlists go in the same folder.
+Songs are copied into the music folder you chose in the Android app, sorted as **Artist › Album › song**, the same way iTunes/Apple Music sorts them on your computer. Playlists are saved as `.m3u` files directly in that music folder, next to the Artist folders.
 
 If your music files sit deep inside other folders on your computer, only the last part is used: a song at `D:\Backups\Old PC\My Music\Artist\Album\song.mp3` goes to `Artist/Album/song.mp3` on the phone.
 
