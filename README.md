@@ -35,7 +35,7 @@ xattr -cr "/Applications/Viamta Music Sync.app"
    - **Manual export:** File → Library → Export Library… You have to re-export every time your playlists change.
 
    Note: the XML is just a list of songs and playlists. No music is exported.
-2. Run the desktop app and browse for the XML file. The app remembers it, and reloads automatically whenever the file changes.
+2. Run the desktop app and browse for the XML file. The app saves the last XML file path, and reloads automatically whenever the file changes.
 3. Install and run the android app. Choose music directory.
 4. Be on the same network as the desktop app and allow access on the app
    once the desktop connects. If it doesn't auto-detect, you can try a
