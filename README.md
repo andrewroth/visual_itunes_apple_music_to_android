@@ -33,6 +33,8 @@ xattr -cr "/Applications/Viamta Music Sync.app"
 1. Get a Library XML file from iTunes/Apple Music. Either:
    - **Auto-updating (recommended):** turn on library XML sharing, and iTunes/Apple Music keeps the file up to date for you. See [Auto-updating library XML](#auto-updating-library-xml) below.
    - **Manual export:** File → Library → Export Library… You have to re-export every time your playlists change.
+
+   The XML file is only a list of your songs and playlists: a few MB of text, no music. Exporting it doesn't copy any music, and it stays on your computer. Only the songs in the playlists you choose in step 5 are copied to the phone.
 2. Run the desktop app and browse for the XML file. The app remembers it, and reloads automatically whenever the file changes.
 3. Install and run the android app. Choose music directory.
 4. Be on the same network as the desktop app and allow access on the app
